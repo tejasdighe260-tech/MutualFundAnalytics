@@ -1,14 +1,27 @@
 import requests
 import pandas as pd
+import os
 
-url = "https://api.mfapi.in/mf/125497"
+os.makedirs("data/raw", exist_ok=True)
 
-response = requests.get(url)
+schemes = {
+    "sbi_bluechip": "119551",
+    "icici_bluechip": "120503",
+    "nippon_largecap": "118632",
+    "axis_bluechip": "119092",
+    "kotak_bluechip": "120841"
+}
 
-data = response.json()
+for name, code in schemes.items():
+    url = f"https://api.mfapi.in/mf/{code}"
 
-df = pd.DataFrame(data["data"])
+    response = requests.get(url)
 
-df.to_csv("data/raw/live_nav_history.csv", index=False)
+    if response.status_code == 200:
+        data = response.json()
 
-print("Live NAV saved successfully")
+        df = pd.DataFrame(data["data"])
+
+        df.to_csv(f"data/raw/{name}_nav.csv", index=False)
+
+        print(f"Saved {name}")
